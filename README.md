@@ -5,7 +5,7 @@ Open `index.html` in a browser to preview.
 
 ## Before going live
 
-1. **Domain:** find `https://www.example.com` in all `.html` files, `sitemap.xml` and `robots.txt`, and replace it with the real domain.
+1. **Domain:** find `https://madhavmishra12.github.io/sk_solution` in all `.html` files, `sitemap.xml` and `robots.txt`, and replace it with the real domain.
 2. **Photos:** the site uses free stock photos (Unsplash, commercial use allowed). Replace them with real SR Solutions product photos when you have them, starting with Wooden Trophies.
 3. **Client logos and testimonials** are hidden on `index.html` until you have real ones. Search for `HIDDEN PLACEHOLDER`, fill them in, then delete the word `hidden`.
 
