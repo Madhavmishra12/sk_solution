@@ -30,21 +30,52 @@
     });
   }
 
-  /* Fade in on scroll */
-  var reveals = $$('.reveal');
+  var still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* Header tightens after scrolling */
+  var header = $('.site-header');
+  var onScroll = function () { header.classList.toggle('scrolled', window.scrollY > 40); };
+  onScroll();
+  window.addEventListener('scroll', onScroll, { passive: true });
+
+  /* Fade, stagger and wipe in on scroll */
+  $$('.stagger, .draw').forEach(function (group) {
+    Array.prototype.forEach.call(group.children, function (el, i) { el.style.setProperty('--i', i % 8); });
+  });
+  var reveals = $$('.reveal, .stagger, .wipe, .draw');
   if ('IntersectionObserver' in window) {
     var io = new IntersectionObserver(function (entries) {
       entries.forEach(function (en) {
         if (en.isIntersecting) { en.target.classList.add('visible'); io.unobserve(en.target); }
       });
-    }, { rootMargin: '0px 0px -8% 0px' });
+    }, { rootMargin: '0px 0px -10% 0px' });
     reveals.forEach(function (el) { io.observe(el); });
   } else {
     reveals.forEach(function (el) { el.classList.add('visible'); });
   }
 
+  /* Slow parallax on full-width background photos */
+  var layers = still ? [] : $$('.page-hero > img, .cta-band > img, .commitment > img');
+  if (layers.length) {
+    layers.forEach(function (im) { im.classList.add('parallax'); });
+    var ticking = false;
+    var drift = function () {
+      layers.forEach(function (im) {
+        var box = im.parentNode.getBoundingClientRect();
+        if (box.bottom < 0 || box.top > window.innerHeight) return;
+        var progress = (box.top + box.height / 2 - window.innerHeight / 2) / window.innerHeight;
+        im.style.setProperty('--shift', (progress * -60).toFixed(1) + 'px');
+      });
+      ticking = false;
+    };
+    drift();
+    window.addEventListener('scroll', function () {
+      if (!ticking) { ticking = true; requestAnimationFrame(drift); }
+    }, { passive: true });
+  }
+
   /* Home: hero slideshow and occasion carousel (Swiper, in /vendor) */
-  var calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var calm = still;
   if (window.Swiper && $('[data-hero]')) {
     var hero = new Swiper('[data-hero]', {
       effect: 'fade', fadeEffect: { crossFade: true }, loop: true, speed: calm ? 0 : 900,
