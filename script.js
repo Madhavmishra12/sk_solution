@@ -54,24 +54,36 @@
     reveals.forEach(function (el) { el.classList.add('visible'); });
   }
 
-  /* Slow parallax on full-width background photos */
-  var layers = still ? [] : $$('.page-hero > img, .cta-band > img, .commitment > img');
-  if (layers.length) {
-    layers.forEach(function (im) { im.classList.add('parallax'); });
+  /* Smooth, weighted scrolling (Lenis, in /vendor) */
+  var lenis = null;
+  if (!still && window.Lenis) {
+    lenis = new window.Lenis({ autoRaf: true, anchors: { offset: -(header ? header.offsetHeight : 0) - 16 }, lerp: 0.09 });
+  }
+
+  /* Photos drift up and down inside their frames as the page scrolls */
+  var movers = still ? [] : $$('[data-depth], .page-hero > img, .cta-band > img, .commitment > img');
+  var spinner = still ? null : $('.budget');
+  if (movers.length || spinner) {
     var ticking = false;
     var drift = function () {
-      layers.forEach(function (im) {
+      var vh = window.innerHeight;
+      movers.forEach(function (im) {
         var box = im.parentNode.getBoundingClientRect();
-        if (box.bottom < 0 || box.top > window.innerHeight) return;
-        var progress = (box.top + box.height / 2 - window.innerHeight / 2) / window.innerHeight;
-        im.style.setProperty('--shift', (progress * -60).toFixed(1) + 'px');
+        if (box.bottom < -100 || box.top > vh + 100) return;
+        var progress = (box.top + box.height / 2 - vh / 2) / vh; // -1 .. 1 across the screen
+        var depth = +(im.dataset.depth || 70);
+        im.style.setProperty('--py', (progress * -depth).toFixed(1) + 'px');
       });
+      if (spinner) {
+        var b = spinner.getBoundingClientRect();
+        spinner.style.setProperty('--rot', (((b.top + b.height / 2) - vh / 2) / vh * -10).toFixed(2) + 'deg');
+      }
       ticking = false;
     };
     drift();
-    window.addEventListener('scroll', function () {
-      if (!ticking) { ticking = true; requestAnimationFrame(drift); }
-    }, { passive: true });
+    var queue = function () { if (!ticking) { ticking = true; requestAnimationFrame(drift); } };
+    window.addEventListener('scroll', queue, { passive: true });
+    window.addEventListener('resize', queue);
   }
 
   /* Home: hero slideshow and occasion carousel (Swiper, in /vendor) */
@@ -80,7 +92,8 @@
     var hero = new Swiper('[data-hero]', {
       effect: 'fade', fadeEffect: { crossFade: true }, loop: true, speed: calm ? 0 : 900,
       autoplay: calm ? false : { delay: 5000, disableOnInteraction: false },
-      pagination: { el: '[data-hero] .swiper-pagination', clickable: true }
+      pagination: { el: '[data-hero] .swiper-pagination', clickable: true },
+      navigation: { prevEl: '[data-hero-prev]', nextEl: '[data-hero-next]' }
     });
     var pause = $('[data-pause]');
     if (calm) pause.hidden = true;
@@ -151,7 +164,7 @@
         if (b.dataset.filter === 'all') url.searchParams.delete('filter'); else url.searchParams.set('filter', b.dataset.filter);
         try { history.replaceState(null, '', url); } catch (err) { /* opened as a local file */ }
         var top = products.getBoundingClientRect().top + window.scrollY - $('.site-header').offsetHeight;
-        if (window.scrollY > top) window.scrollTo({ top: top });
+        if (window.scrollY > top) { if (lenis) lenis.scrollTo(top, { immediate: true }); else window.scrollTo({ top: top }); }
       });
     });
     var wanted = new URLSearchParams(location.search).get('filter');
@@ -175,9 +188,11 @@
         $('img', box).alt = thumb.alt;
         $('p', box).textContent = $('span', a).textContent;
         box.showModal();
+        if (lenis) lenis.stop();
       });
     });
     box.addEventListener('click', function (e) { if (e.target === box || e.target.closest('button')) box.close(); });
+    box.addEventListener('close', function () { if (lenis) lenis.start(); });
   }
 
   /* Enquiry form: opens WhatsApp or the email app with the details filled in */

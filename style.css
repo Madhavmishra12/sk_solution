@@ -226,7 +226,7 @@ a:hover > .photo img { transform: scale(1.04); }
 .service-card { position: relative; display: flex; align-items: end; min-height: 340px; overflow: hidden; isolation: isolate; color: var(--mist); }
 .service-card img { position: absolute; z-index: -2; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: transform .8s ease; }
 .service-card::after { content: ""; position: absolute; z-index: -1; inset: 0; background: linear-gradient(rgba(10, 27, 46, 0) 20%, rgba(10, 27, 46, .9) 82%); }
-.service-card:hover img { transform: scale(1.05); }
+
 .service-text { display: block; padding: 28px 20px; }
 .service-text strong { display: block; margin-bottom: 8px; font-family: var(--heading); font-size: 1.5rem; font-weight: 600; line-height: 1.25; color: var(--white); }
 .service-card:focus-visible { outline-color: var(--white); outline-offset: -6px; }
@@ -238,7 +238,7 @@ a:hover > .photo img { transform: scale(1.04); }
 .tile:first-child, .tile:last-child { grid-column: span 2; }
 .tile:first-child { grid-row: span 2; }
 .tile img { width: 100%; height: 100%; object-fit: cover; transition: transform .6s ease; }
-.tile:hover img { transform: scale(1.05); }
+
 .tile::after { content: ""; position: absolute; inset: 35% 0 0; background: linear-gradient(transparent, rgba(10, 27, 46, .82)); }
 .tile span { position: absolute; z-index: 1; left: 16px; right: 16px; bottom: 14px; font-family: var(--heading); font-weight: 600; line-height: 1.3; color: var(--white); }
 @media (min-width: 860px) {
@@ -463,12 +463,6 @@ a:hover > .photo img { transform: scale(1.04); }
 .btn::after { content: ""; position: absolute; inset: 0; background: linear-gradient(110deg, transparent 30%, rgba(255, 255, 255, .35) 50%, transparent 70%); transform: translateX(-120%); pointer-events: none; }
 .btn:hover::after { transform: translateX(120%); transition: transform .8s var(--ease); }
 
-/* Running list of products under the hero */
-.marquee { overflow: hidden; padding-block: 20px; background: var(--deep-navy); color: var(--cloud); }
-.marquee-track { display: flex; width: max-content; }
-.marquee span { display: flex; align-items: center; font-family: var(--heading); font-size: clamp(1rem, .9rem + .5vw, 1.35rem); font-weight: 500; letter-spacing: .02em; white-space: nowrap; }
-.marquee i { width: 6px; height: 6px; margin-inline: 28px; border-radius: 50%; background: var(--slate); }
-
 /* Scroll reveals (only when JavaScript runs) */
 .js .reveal, .js .stagger > * { opacity: 0; transform: translateY(28px); transition: opacity .9s var(--ease), transform .9s var(--ease); transition-delay: calc(var(--i, 0) * 90ms); }
 .js .reveal.visible, .js .stagger.visible > * { opacity: 1; transform: none; }
@@ -488,7 +482,7 @@ a:hover > .photo img { transform: scale(1.04); }
 @keyframes rise { to { opacity: 1; transform: none; } }
 
 /* Parallax backgrounds (moved by script.js) */
-.parallax { will-change: transform; transform: scale(1.18) translate3d(0, var(--shift, 0px), 0); }
+
 
 /* "How it works" line draws itself */
 .js .draw li:not(:last-child)::after { transform-origin: left top; transform: scaleY(0); transition: transform .8s var(--ease); transition-delay: calc(var(--i, 0) * 250ms + .2s); }
@@ -497,11 +491,6 @@ a:hover > .photo img { transform: scale(1.04); }
 .js .draw.visible li:not(:last-child)::after { transform: none; }
 @media (min-width: 900px) { .js .draw li:not(:last-child)::after { transform: scaleX(0); } }
 
-@media (prefers-reduced-motion: no-preference) {
-  .marquee-track { animation: marquee 42s linear infinite; }
-  .marquee:hover .marquee-track { animation-play-state: paused; }
-}
-@keyframes marquee { to { transform: translateX(-50%); } }
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
@@ -512,7 +501,7 @@ a:hover > .photo img { transform: scale(1.04); }
 }
 @media print {
   .js .reveal, .js .stagger > *, .js .hero-copy > * { opacity: 1; transform: none; clip-path: none; }
-  .floating, .site-nav, .filter-bar, .marquee { display: none !important; }
+  .floating, .site-nav, .filter-bar { display: none !important; }
 }
 
 /* ---------- 12 Photo tone: pulls mood photos towards the navy palette ---------- */
@@ -521,3 +510,59 @@ a:hover > .photo img { transform: scale(1.04); }
 .tile::before, .service-card::before, .occasions .photo::after { content: ""; position: absolute; inset: 0; background: var(--storm); mix-blend-mode: soft-light; opacity: .55; pointer-events: none; }
 .service-card::before { z-index: -1; }
 .occasions .photo { position: relative; }
+
+/* ---------- 13 Editorial details and scroll motion ---------- */
+.eyebrow { margin: 0 0 14px; font-size: .78rem; font-weight: 600; letter-spacing: .22em; text-transform: uppercase; color: var(--slate); }
+.hero .eyebrow, .page-hero .eyebrow, .cta-band .eyebrow, .budget .eyebrow, .commitment .eyebrow { color: var(--cloud); }
+.section-head .eyebrow + h2, .intro .eyebrow + h2 { margin-top: 0; }
+.intro > .eyebrow { grid-column: 1 / -1; margin-bottom: -4px; }
+.text-link { position: relative; gap: 10px; padding-bottom: 6px; font-size: .8125rem; letter-spacing: .16em; text-transform: uppercase; color: var(--deep-navy); }
+.text-link::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 1px; background: currentColor; transform-origin: right; transition: transform .5s var(--ease); }
+.text-link:hover::after { transform: scaleX(0); transform-origin: left; }
+.text-link .icon { width: 16px; height: 16px; }
+.text-link:hover .icon { transform: translate(3px, -3px); }
+
+/* Round arrow buttons, used on both sliders */
+.round { display: grid; place-items: center; width: 52px; height: 52px; padding: 0; border: 1px solid currentColor; border-radius: 50%; background: transparent; color: inherit; cursor: pointer; transition: background-color .3s, color .3s, transform .3s var(--ease); }
+.round .icon { width: 20px; height: 20px; }
+.round[data-hero-prev] .icon, .round[data-prev] .icon { transform: scaleX(-1); }
+.hero .round { color: var(--white); }
+.hero .round:hover { background: var(--white); color: var(--deep-navy); }
+.arrows .round { color: var(--deep-navy); }
+.arrows .round:hover { background: var(--deep-navy); color: var(--white); }
+.hero-controls { gap: 14px; }
+.arrows button { border-width: 1px; }
+.occasions .count { display: block; margin-bottom: 6px; font-size: .78rem; font-weight: 600; letter-spacing: .18em; color: var(--slate); }
+
+/* Photos move inside their frames as the page scrolls; script.js sets --py */
+[data-depth] { transform: translate3d(0, var(--py, 0px), 0) scale(var(--zoom, 1.14)); transition: transform .9s var(--ease); will-change: transform; }
+a:hover [data-depth], .tile:hover [data-depth] { --zoom: 1.2; }
+.page-hero > img, .cta-band > img, .commitment > img { transform: translate3d(0, var(--py, 0px), 0) scale(1.18); will-change: transform; }
+.budget { position: relative; overflow: hidden; background-image: none; }
+.budget::before { content: ""; position: absolute; top: 50%; right: -8%; width: min(900px, 80vw); aspect-ratio: 590 / 230; background: url(images/mark-white-soft.svg) center / contain no-repeat; transform: translateY(-50%) rotate(var(--rot, 0deg)); pointer-events: none; }
+.budget .container { position: relative; }
+
+/* Cards lift on hover */
+.product-card { transition: box-shadow .4s, border-color .4s, transform .5s var(--ease); }
+.product-card:hover { transform: translateY(-6px); }
+.occasions a .photo { transition: transform .6s var(--ease); }
+.occasions a:hover .photo { transform: translateY(-6px); }
+.occasions a:hover .photo img { transform: scale(1.06); }
+.occasions .photo img { transition: transform .9s var(--ease); }
+
+/* Lenis smooth scrolling */
+html.lenis, html.lenis body { height: auto; }
+.lenis.lenis-smooth { scroll-behavior: auto !important; }
+.lenis.lenis-stopped { overflow: clip; }
+
+@media (prefers-reduced-motion: reduce) {
+  [data-depth], .page-hero > img, .cta-band > img, .commitment > img { transform: none !important; }
+  .budget::before { transform: translateY(-50%); }
+}
+@media (max-width: 700px) {
+  .hero .round { width: 40px; height: 40px; }
+  .hero .round .icon { width: 16px; height: 16px; }
+  .hero-controls { gap: 10px; }
+  .hero-controls .swiper-pagination-bullet { width: 26px; }
+  .round { width: 44px; height: 44px; }
+}
